@@ -5,6 +5,8 @@
 #'   It is exported by R since 4.4.0, and equivalents
 #'   have been available in other tidyverse packages
 #'   for much longer, e.g. 2008 for ggplot2.
+#'   A literal `NULL` fallback is redundant because `x %||% NULL` returns `x`
+#'   even when `x` is `NULL`.
 #'
 #' @examples
 #' # will produce lints
@@ -79,11 +81,22 @@ coalesce_linter <- function() {
     is_negation <- xml_find_lgl_(bad_expr, "boolean(expr/OP-EXCLAMATION)")
     observed <- ifelse(is_negation, "if (!is.null(x)) x else y", "if (is.null(x)) y else x")
 
-    xml_nodes_to_lints(
+    lints <- xml_nodes_to_lints(
       bad_expr,
       source_expression = source_expression,
       lint_message = paste0("Use x %||% y instead of ", observed, "."),
       type = "warning"
     )
+
+    redundant <- xml_find_all_(
+      source_expression$xml_parsed_content,
+      "//SPECIAL[text() = '%||%' and following-sibling::expr/NULL_CONST]"
+    )
+    c(lints, xml_nodes_to_lints(
+      redundant,
+      source_expression = source_expression,
+      lint_message = "Redundant NULL fallback. Use x instead of x %||% NULL.",
+      type = "warning"
+    ))
   })
 }

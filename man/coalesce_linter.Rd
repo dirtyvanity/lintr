@@ -12,6 +12,8 @@ The \code{x \%||\% y} is equivalent to
 It is exported by R since 4.4.0, and equivalents
 have been available in other tidyverse packages
 for much longer, e.g. 2008 for ggplot2.
+A literal \code{NULL} fallback is redundant because \code{x \%||\% NULL} returns \code{x}
+even when \code{x} is \code{NULL}.
 }
 \examples{
 # will produce lints

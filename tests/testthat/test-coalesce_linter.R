@@ -83,3 +83,14 @@ test_that("lints vectorize", { # nofuzz: assignment
     coalesce_linter()
   )
 })
+
+test_that("coalesce_linter flags redundant NULL fallbacks", {
+  linter <- coalesce_linter()
+  msg <- rex::rex("Redundant NULL fallback")
+
+  expect_lint("x %||% NULL", list(msg, line_number = 1L, column_number = 3L), linter)
+  expect_lint("f(x %||% y %||% NULL)", msg, linter)
+  expect_no_lint("NULL %||% x", linter)
+  expect_no_lint("x %||% f(NULL)", linter)
+  expect_no_lint("x %other% NULL", linter)
+})
